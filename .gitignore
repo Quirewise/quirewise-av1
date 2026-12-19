@@ -29,3 +29,5 @@ compile_commands.json
 
 # Python bytecode caches (directories are untracked when their files are ignored)
 *.pyc
+/consumer-static/
+/consumer-shared/
