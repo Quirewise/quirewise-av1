@@ -1,0 +1,144 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-gcc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure static build
+        run: >
+          cmake -S . -B build-static -G Ninja -DCMAKE_BUILD_TYPE=Release
+          -DBUILD_TESTING=ON -DQUIREWISE_AV1_BUILD_STATIC=ON
+          -DQUIREWISE_AV1_BUILD_SHARED=OFF
+      - name: Build static library, tests and examples
+        run: cmake --build build-static
+      - name: Run tests
+        run: ctest --no-tests=error --test-dir build-static --output-on-failure
+      - name: Configure shared build
+        run: >
+          cmake -S . -B build-shared -G Ninja -DCMAKE_BUILD_TYPE=Release
+          -DBUILD_TESTING=OFF -DQUIREWISE_AV1_BUILD_STATIC=OFF
+          -DQUIREWISE_AV1_BUILD_SHARED=ON
+      - name: Build shared library
+        run: cmake --build build-shared
+      - name: Install static and shared prefixes
+        run: |
+          cmake --install build-static --prefix out/static
+          cmake --install build-shared --prefix out/shared
+      - name: Generate and verify SHA256SUMS
+        run: |
+          python3 tools/sha256sums.py generate out/static
+          python3 tools/sha256sums.py verify out/static
+          python3 tools/sha256sums.py generate out/shared
+          python3 tools/sha256sums.py verify out/shared
+      - name: Check installed variants are separate
+        run: |
+          test -z "$(find out/static -name '*.so*' -o -name '*.dll' -o -name '*.dylib')"
+          test -z "$(find out/shared -name 'libquirewise-av1.a')"
+      - name: Build and run minimal consumer (static)
+        run: |
+          cmake -S tests/consumer -B consumer-static -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/out/static"
+          cmake --build consumer-static
+          ./consumer-static/qwav1_consumer
+      - name: Build and run minimal consumer (shared)
+        run: |
+          cmake -S tests/consumer -B consumer-shared -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/out/shared" \
+            -DCONSUMER_LINK_SHARED=ON
+          cmake --build consumer-shared
+          LD_LIBRARY_PATH="$PWD/out/shared/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ./consumer-shared/qwav1_consumer
+      - name: Tampered package is rejected
+        run: |
+          cp -r out/static out/tamper
+          echo "/* tampered */" >> out/tamper/include/quirewise/av1/av1.h
+          if python3 tools/sha256sums.py verify out/tamper; then
+            echo "tampered package was accepted"; exit 1
+          fi
+      - name: Build and verify the release set
+        run: |
+          python3 tools/make_release.py --work release-work --dist dist \
+            --generator Ninja --cc gcc
+          python3 tools/make_release.py --verify --work release-work --dist dist \
+            --generator Ninja --cc gcc
+
+  windows-msvc:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure static build
+        shell: pwsh
+        run: >
+          cmake -S . -B build-static -G "Visual Studio 17 2022" -A x64
+          -DBUILD_TESTING=ON -DQUIREWISE_AV1_BUILD_STATIC=ON
+          -DQUIREWISE_AV1_BUILD_SHARED=OFF
+      - name: Build static library, tests and examples
+        shell: pwsh
+        run: cmake --build build-static --config Release
+      - name: Run tests
+        shell: pwsh
+        run: ctest --no-tests=error --test-dir build-static -C Release --output-on-failure
+      - name: Configure shared build
+        shell: pwsh
+        run: >
+          cmake -S . -B build-shared -G "Visual Studio 17 2022" -A x64
+          -DBUILD_TESTING=OFF -DQUIREWISE_AV1_BUILD_STATIC=OFF
+          -DQUIREWISE_AV1_BUILD_SHARED=ON
+      - name: Build shared library
+        shell: pwsh
+        run: cmake --build build-shared --config Release
+      - name: Install static and shared prefixes
+        shell: pwsh
+        run: |
+          cmake --install build-static --config Release --prefix out/static
+          cmake --install build-shared --config Release --prefix out/shared
+      - name: Generate and verify SHA256SUMS
+        shell: pwsh
+        run: |
+          python tools/sha256sums.py generate out/static
+          python tools/sha256sums.py verify out/static
+          python tools/sha256sums.py generate out/shared
+          python tools/sha256sums.py verify out/shared
+      - name: Check installed variants are separate
+        shell: pwsh
+        run: |
+          $bad = Get-ChildItem out/static -Recurse -File | Where-Object { $_.Extension -in '.dll', '.so', '.dylib' }
+          if ($bad) { throw "static prefix contains shared libraries" }
+          $bad = Get-ChildItem out/shared -Recurse -File | Where-Object { $_.Name -in 'libquirewise-av1.a', 'quirewise-av1.lib' }
+          if ($bad) { throw "shared prefix contains a static archive" }
+      - name: Build and run minimal consumer (static)
+        shell: pwsh
+        run: |
+          cmake -S tests/consumer -B consumer-static -G "Visual Studio 17 2022" -A x64 `
+            -DCMAKE_PREFIX_PATH="$PWD\out\static"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build consumer-static --config Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & .\consumer-static\Release\qwav1_consumer.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build and run minimal consumer (shared)
+        shell: pwsh
+        run: |
+          cmake -S tests/consumer -B consumer-shared -G "Visual Studio 17 2022" -A x64 `
+            -DCMAKE_PREFIX_PATH="$PWD\out\shared" -DCONSUMER_LINK_SHARED=ON
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build consumer-shared --config Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:PATH = "$PWD\out\shared\bin;$env:PATH"
+          & .\consumer-shared\Release\qwav1_consumer.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Tampered package is rejected
+        shell: pwsh
+        run: |
+          Copy-Item -Recurse out/static out/tamper
+          Add-Content out/tamper/include/quirewise/av1/av1.h "/* tampered */"
+          python tools/sha256sums.py verify out/tamper
+          if ($LASTEXITCODE -eq 0) { throw "tampered package was accepted" }
+          exit 0

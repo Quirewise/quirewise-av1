@@ -1,0 +1,12 @@
+# Normalize every text file to UTF-8 (no BOM) with LF line endings in the
+# repository and in working trees, independent of core.autocrlf.
+* text=auto eol=lf
+
+# Binary test vectors and archive formats must never be converted.
+*.obu binary
+*.rgb24 binary
+*.zip binary
+*.gz binary
+*.a binary
+*.dll binary
+*.exe binary

@@ -1,0 +1,31 @@
+# Build trees and local install staging
+/build*/
+/out/
+/dist/
+/release-work/
+/cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+build.ninja
+compile_commands.json
+.ninja_deps
+.ninja_log
+
+# Compiled artifacts
+*.o
+*.obj
+*.a
+*.lib
+*.dll
+*.dll.a
+*.so
+*.so.*
+*.dylib
+*.exe
+*.pdb
+*.ilk
+*.exp
+
+# Python bytecode caches (directories are untracked when their files are ignored)
+*.pyc

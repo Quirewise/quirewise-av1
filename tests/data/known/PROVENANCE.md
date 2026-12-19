@@ -1,0 +1,39 @@
+# Known-stream corpus provenance
+
+This directory contains independent AV1 OBU test streams and reference RGB24 pixels
+derived from the AVIF fixtures in the Quirewise Image repository (read-only source):
+
+    Quirewise Image repository: tests/data/formats/avif_*.avif
+    Quirewise Image repository: tests/data/formats/avif_*.avif.rgb24
+
+Image baseline: `quirewise-image` commit `2a3c34121142dd0a7f355fdda22af525e07bc408`.
+The AVIF fixtures were produced with independent encoders (libaom, rav1e, SVT-AV1);
+none of these streams was produced by `quirewise-av1`.
+
+Extraction: `tools/extract_avif_payload.py` (Python standard library only) extracts the
+`mdat` payload of each single-item AVIF as `<name>.obu` and copies the recorded
+`<name>.rgb24` reference.  The AVIF files wrap exactly one AV1 OBU stream in `mdat`.
+
+| Stream | Source AVIF SHA-256 | OBU bytes | OBU SHA-256 | Reference RGB24 SHA-256 | profile | dims | ss | matrix | range | q | lossless | cdef | rest | reduced | intrabc |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `avif_420_matrix6_32x24.obu` | `a2cce10ce441ca294f06a12311497a1b7587a83c020dd718a4b657af0562463d` | 215 | `316b727119fecbd6616a875905a2fdf3d16082a20398f1215a0aba9cd73ac0d6` | `319147e77d71f430fa13affcaae64baf362cd18751bd51fa9ea4d6c9283c36f8` | 0 | ? | 1/1 | 6 | 1 | 148 | 0 | 1 | 0 | 1 | 0 |
+| `avif_aom444_64x48.obu` | `8a533bd7f4e72168180efa2c81e5077cc5853c6e96fd8f5727a4da1cc00c7432` | 69 | `9232381dfc65b821999f0ea3cc0b505708d9d9c3223ddc5f68fa85b644beeab2` | `44156cb481e4860f9638c41c1daca0e0d3605e1dd0a70a0aba2228ea80ca5864` | 1 | ? | 0/0 | 2 | 0 | 120 | 0 | 1 | 0 | 1 | 0 |
+| `avif_cdef_fi_32x24.obu` | `2b55a7499b201937a1f66e37232dc708bbe855a4bf71e8ee285fb6fc265593dc` | 599 | `2a310e66fdee27f5857b5be3b54ed2db845c0b548907ef780ef0e5ae3f980ed2` | `f7843660e2b61afb8f63aca113015a72a7e3870346e1c78b3167ea8b58c1d4a3` | 1 | ? | 0/0 | 0 | 1 | 100 | 0 | 1 | 0 | 1 | 0 |
+| `avif_lossless_32x24.obu` | `6075d9993eaabf9b9e77de6536c35cff47d7a9a151e723dbe7850c077fac56cc` | 1336 | `2929bcf7cc017060ee608ffb9de708e903aeabf1ace7d3fcc655931fa4ff8fe3` | `982b3a3cb4afa438e46d71a9153909fe51f426ae23864a0d12601b3825c5809d` | 1 | ? | 0/0 | 0 | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
+| `avif_lr_64x64.obu` | `70aa0052db78be5207912a67b2c1f7044eb5ea6e48cd3ae0869cc12096c936f1` | 417 | `3c5ebcd8c49a1e1c54b894a16f434fbcc9a7728a402da394d8176f5060966a02` | `4fc5f9616a61c91b97fde98cd87983d05db3ae3bd8f525d5eb4eff03d7401387` | 1 | ? | 0/0 | 0 | 1 | 180 | 0 | 1 | 1 | 1 | 0 |
+| `avif_plain_32x24.obu` | `39f81adfd88e46d8e40bec65d2068616ff0b0a32fb462d03723402c218469460` | 569 | `a0b8aa7fb4f98569bc1fe9a253a09cf765ba8131ec787aded88e8d10b061f3cf` | `5d0969611b1a4bbd0f69aa5a37ba4889479c55fdbb074bd029df6bdd5ce10a20` | 1 | ? | 0/0 | 0 | 1 | 100 | 0 | 0 | 0 | 1 | 0 |
+| `avif_ramp_256x256.obu` | `62b235e56798052f32056e60c7dd6eb7bf0732a646b8128654e80d50cba4f7f5` | 3687 | `6536186f2a60841b469e9205782ef228473e887dca0da9c55dd3d209d68ede23` | `305743241293653cfcfd2da50a0ab14fb3d7e2153dc257ab7025a87edd7aaa10` | 1 | ? | 0/0 | 0 | 1 | 120 | 0 | 1 | 0 | 1 | 0 |
+| `avif_rav1e420_64x48.obu` | `8a263eb287d2118db03ad78daaedcb35e481f049c79bf625b9479326a5d52fc6` | 118 | `2a4e746a9df8ade76e1dcdeca8edcfc513bc57d0bde3f6ff0f02ff71d844f25c` | `6bcf96effa588d7bdba27b0551a06b444a25e433e0d3ab23e8faa8e8458de1b6` | 0 | ? | 1/1 | 2 | 0 | 37 | 0 | 1 | 0 | 0 | 0 |
+| `avif_rav1e_128x96.obu` | `378e7b420aa6bd6779ab75eb4fb2c66ffeca369a6226986a4980646efbd6f6d0` | 2990 | `377a5152a66ae8f0c455e17dad4a3961dd212850e2cd4f317b4e63ddfb35efa0` | `e488bc8ebd9bae054c738be3365b3e07f43149d9b825fb3bbdac848925236be2` | 1 | ? | 0/0 | 2 | 0 | 82 | 0 | 1 | 1 | 0 | 0 |
+| `avif_sgr_96x96.obu` | `96206afbc291933942661c7181e1bd27786065f9942dc32b2550736c8fd435a8` | 1472 | `97525e2e49ec6f76a84ef4fe8834a7ea810b2979c072d971e0a9e789cd54c004` | `571f3e01226af9071a2569e593d039baa54c4f75a61d77804eca4221c87b1afa` | 1 | ? | 0/0 | 0 | 1 | 120 | 0 | 1 | 0 | 1 | 0 |
+| `avif_svt_128x96.obu` | `108368adf39311c741332f64cc37c6af299d25c81bf6c6c9b563a7a24e9ffd84` | 735 | `96491a06045b3bbd9f75db1f030dcf64fa37064e345fb8ccc25761c77a36e821` | `f3049f85bdf74c53c39cecb09707c03c4e52a33bb48b947d61c0ee1a71719437` | 0 | ? | 1/1 | 2 | 0 | 174 | 0 | 1 | 1 | 0 | 1 |
+| `avif_svt_64x64.obu` | `fecffb3272e9c2b4209aa5b868f18828e6c3009cd015aa74af563f593fec3b3b` | 868 | `872ff1a9cafdd2b1767dd8ade9b2f788d6a9f84a866f31fcc0ff5c67b2f0d143` | `5a83c32cbf7a0e45d0e190c11d23ef452ef63a506daeea92d72175186ae94484` | 0 | ? | 1/1 | 2 | 0 | 96 | 0 | 1 | 1 | 0 | 1 |
+
+Notes:
+- `range`: 1 = full range, 0 = limited range; `matrix`: AV1 matrix_coefficients (0 = identity/GBR).
+- `reduced`: 1 = reduced still-picture header, 0 = non-reduced key-frame header (rav1e/SVT-AV1).
+- `ss` is luma subsampling (1/1 = 4:2:0, 0/0 = 4:4:4).
+- `intrabc` is the parsed `allow_intrabc` flag; it is not a claim that intrabc blocks occur.
+
+The reference RGB24 files are the expectations recorded by the Image format matrix and were
+not regenerated by this repository.
