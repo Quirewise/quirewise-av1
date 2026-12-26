@@ -11,7 +11,7 @@ build, link or run it.
 | Version | `0.1.0` |
 | ABI | `1` (`qwav1_abi_version()`) |
 | Language | C11, no compiler extensions, C standard library + libm |
-| Licence | MIT (Quirewise); constant tables attribution in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) |
+| Licence | Apache-2.0 (Quirewise); constant tables attribution in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) |
 | Status | 8-bit static frames: decode + real encode; first release (`0.1.0`) |
 
 See [docs/CAPABILITY-MATRIX.md](docs/CAPABILITY-MATRIX.md) for the complete
@@ -360,6 +360,6 @@ matrix).
 
 ## Licence
 
-Quirewise code is MIT-licensed (see [LICENSE](LICENSE)).  The normative AV1
+Quirewise code is Apache-2.0-licensed (see [LICENSE](LICENSE)).  The normative AV1
 constant tables were migrated from the Quirewise Image repository and are
 attributed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
